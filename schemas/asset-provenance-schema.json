@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AssetProvenanceChain",
+  "description": "Deterministic lineage and transformation chain for an individual game asset",
+  "type": "object",
+  "required": [
+    "assetPath",
+    "baseState",
+    "transformations",
+    "finalProvider"
+  ],
+  "properties": {
+    "assetPath": {
+      "type": "string",
+      "description": "Normalized game asset path (e.g. Maps/FarmHouse, Data/Objects, Characters/Abigail)"
+    },
+    "baseState": {
+      "type": "object",
+      "required": [
+        "origin",
+        "sha256"
+      ],
+      "properties": {
+        "origin": {
+          "type": "string",
+          "enum": [
+            "VANILLA_1_6",
+            "VANILLA_1_5",
+            "MOD_ORIGIN"
+          ]
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "dimensions": {
+          "type": "string"
+        }
+      }
+    },
+    "transformations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "orderIndex",
+          "modId",
+          "operationType"
+        ],
+        "properties": {
+          "orderIndex": {
+            "type": "integer"
+          },
+          "modId": {
+            "type": "string"
+          },
+          "operationType": {
+            "type": "string",
+            "enum": [
+              "Load",
+              "EditImage",
+              "EditData",
+              "Include",
+              "Patch",
+              "Overlay",
+              "Inject",
+              "Remove"
+            ]
+          },
+          "targetArea": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer"
+              },
+              "y": {
+                "type": "integer"
+              },
+              "width": {
+                "type": "integer"
+              },
+              "height": {
+                "type": "integer"
+              },
+              "dataKey": {
+                "type": "string"
+              }
+            }
+          },
+          "conditions": {
+            "type": "object"
+          },
+          "isDestructive": {
+            "type": "boolean"
+          },
+          "canCoexist": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "finalProvider": {
+      "type": "string"
+    },
+    "conflictDetected": {
+      "type": "boolean"
+    },
+    "conflictType": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "HARD_OVERRIDE",
+        "PARTIAL_OVERLAP",
+        "TILE_INDEX_COLLISION",
+        "DATA_KEY_COLLISION",
+        "UNKNOWN"
+      ]
+    }
+  }
+}

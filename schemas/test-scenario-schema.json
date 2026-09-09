@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GameplayTestScenario",
+  "description": "Specification for deterministic, headless/sandbox gameplay verification scenarios",
+  "type": "object",
+  "required": [
+    "scenarioId",
+    "targetCategory",
+    "preconditions",
+    "testSteps",
+    "expectedAssertions"
+  ],
+  "properties": {
+    "scenarioId": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "targetCategory": {
+      "type": "string"
+    },
+    "saveFixture": {
+      "type": "string"
+    },
+    "preconditions": {
+      "type": "object",
+      "properties": {
+        "season": {
+          "type": "string",
+          "enum": [
+            "Spring",
+            "Summer",
+            "Fall",
+            "Winter"
+          ]
+        },
+        "dayOfMonth": {
+          "type": "integer"
+        },
+        "farmerInventory": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "activeQuests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "testSteps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stepNumber",
+          "action"
+        ],
+        "properties": {
+          "stepNumber": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "WARP_TO_LOCATION",
+              "OPEN_MENU",
+              "INTERACT_TILE",
+              "SPAWN_ITEM",
+              "ADVANCE_TIME",
+              "CAPTURE_SCREENSHOT"
+            ]
+          },
+          "parameters": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "expectedAssertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "assertionId",
+          "checkType",
+          "target"
+        ],
+        "properties": {
+          "assertionId": {
+            "type": "string"
+          },
+          "checkType": {
+            "type": "string",
+            "enum": [
+              "ASSET_LOADED",
+              "TILE_PASSABLE",
+              "DIALOGUE_MATCH",
+              "SPRITE_BOUNDS_VALID",
+              "NO_LOG_ERRORS",
+              "CV_DIFF_THRESHOLD"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "expectedValue": {}
+        }
+      }
+    }
+  }
+}

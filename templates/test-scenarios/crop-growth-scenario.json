@@ -1,0 +1,86 @@
+{
+  "scenarioId": "SCN-CROP-001",
+  "name": "Custom Crop Plant, Growth, and Harvest Verification",
+  "targetCategory": "crops",
+  "saveFixture": "TestFarm_Spring_Day1",
+  "preconditions": {
+    "season": "Spring",
+    "dayOfMonth": 1,
+    "farmerInventory": [
+      "Hoe",
+      "Watering Can"
+    ],
+    "activeQuests": []
+  },
+  "testSteps": [
+    {
+      "stepNumber": 1,
+      "action": "WARP_TO_LOCATION",
+      "parameters": {
+        "location": "Farm",
+        "tileX": 64,
+        "tileY": 15
+      }
+    },
+    {
+      "stepNumber": 2,
+      "action": "INTERACT_TILE",
+      "parameters": {
+        "tileX": 64,
+        "tileY": 15,
+        "tool": "Hoe"
+      }
+    },
+    {
+      "stepNumber": 3,
+      "action": "SPAWN_ITEM",
+      "parameters": {
+        "itemId": "CustomSeedPacket",
+        "quantity": 1
+      }
+    },
+    {
+      "stepNumber": 4,
+      "action": "INTERACT_TILE",
+      "parameters": {
+        "tileX": 64,
+        "tileY": 15,
+        "action": "Plant"
+      }
+    },
+    {
+      "stepNumber": 5,
+      "action": "ADVANCE_TIME",
+      "parameters": {
+        "days": 6,
+        "watered": true
+      }
+    },
+    {
+      "stepNumber": 6,
+      "action": "CAPTURE_SCREENSHOT",
+      "parameters": {
+        "cameraX": 64,
+        "cameraY": 15,
+        "outputName": "mature_crop_tile.png"
+      }
+    }
+  ],
+  "expectedAssertions": [
+    {
+      "assertionId": "AST-CRP-001",
+      "checkType": "ASSET_LOADED",
+      "target": "Data/Crops",
+      "expectedValue": true
+    },
+    {
+      "assertionId": "AST-CRP-002",
+      "checkType": "SPRITE_BOUNDS_VALID",
+      "target": "mature_crop_tile.png",
+      "expectedValue": {
+        "width": 16,
+        "height": 32
+      }
+    }
+  ]
+}

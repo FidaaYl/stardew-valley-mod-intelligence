@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stardew Mod Intelligence</title>
+  <link rel="stylesheet" href="css/design_system.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Window Title Bar / Top Bar -->
+    <header class="window-titlebar">
+      <div class="titlebar-left">
+        <div class="brand-logo-text">
+          <span class="brand-icon-sprout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2z"></path>
+              <path d="M12 6v6l4 2"></path>
+            </svg>
+          </span>
+          <span>Stardew Mod Intelligence</span>
+        </div>
+      </div>
+
+      <div class="titlebar-center">
+        <!-- Profile Selector -->
+        <div class="profile-selector-pill" id="btn-profile-dropdown" onclick="switchView('profiles')">
+          <span class="profile-active-dot"></span>
+          <span>Profile:</span>
+          <span class="profile-name" id="active-profile-name">Main Stardew</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </div>
+
+        <!-- Global Search Input -->
+        <div class="titlebar-search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="global-search-input" placeholder="Search mods..." oninput="handleGlobalSearch(this.value)">
+          <span class="kbd-shortcut">Ctrl+K</span>
+        </div>
+      </div>
+
+      <div class="titlebar-right">
+        <!-- Notifications Bell -->
+        <button class="icon-button" title="Notifications" onclick="switchView('conflicts')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="icon-badge" id="notifications-count">3</span>
+        </button>
+
+        <!-- Settings Cog -->
+        <button class="icon-button" title="Settings" onclick="switchView('settings')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+
+        <!-- Window Controls -->
+        <div class="window-controls-group">
+          <button class="win-control-btn" title="Minimize" onclick="minimizeWindow()">&#x2014;</button>
+          <button class="win-control-btn" title="Maximize" onclick="maximizeWindow()">&#x25A2;</button>
+          <button class="win-control-btn close" title="Close" onclick="closeWindow()">&#x2715;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="app-body">
+      <!-- Left Sidebar -->
+      <nav class="sidebar" aria-label="Main Navigation">
+        <div class="sidebar-top">
+          <!-- Mod Management Group -->
+          <div class="sidebar-nav-section">
+            <div class="sidebar-section-title">Mod Management</div>
+            <div class="nav-item" data-view="dashboard" onclick="switchView('dashboard')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Dashboard</span>
+              </div>
+            </div>
+            <div class="nav-item active" data-view="mods" onclick="switchView('mods')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                <span>Mods</span>
+              </div>
+            </div>
+            <div class="nav-item" data-view="downloads" onclick="switchView('downloads')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Downloads</span>
+              </div>
+            </div>
+            <div class="nav-item" data-view="profiles" onclick="switchView('profiles')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                <span>Profiles</span>
+              </div>
+            </div>
+            <div class="nav-item" data-view="conflicts" onclick="switchView('conflicts')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span>Conflicts</span>
+              </div>
+              <span class="nav-counter-badge red" id="sidebar-conflicts-badge">3</span>
+            </div>
+            <div class="nav-item" data-view="assets" onclick="switchView('assets')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <span>Assets</span>
+              </div>
+            </div>
+            <div class="nav-item" data-view="sandbox" onclick="switchView('sandbox')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"></path><path d="M14 9.3V2"></path><path d="M8.5 2h7"></path><path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path><path d="M5.52 16h12.96"></path></svg>
+                <span>Tests & Sandbox</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tools Group -->
+          <div class="sidebar-nav-section">
+            <div class="sidebar-section-title">Tools</div>
+            <div class="nav-item" data-view="updates" onclick="switchView('updates')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <span>Updates</span>
+              </div>
+              <span class="nav-counter-badge red" id="sidebar-updates-badge">5</span>
+            </div>
+            <div class="nav-item" data-view="saves" onclick="switchView('saves')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                <span>Saves</span>
+              </div>
+            </div>
+            <div class="nav-item" data-view="backups" onclick="switchView('backups')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>Backup & Restore</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI & Analysis Group -->
+          <div class="sidebar-nav-section">
+            <div class="sidebar-section-title">AI & Analysis</div>
+            <div class="nav-item" data-view="assistant" onclick="switchView('assistant')">
+              <div class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <span>AI Assistant</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Bottom Pinned Area -->
+        <div class="sidebar-bottom">
+          <div class="nav-item" data-view="settings" onclick="switchView('settings')" style="padding: 6px var(--space-2); margin-bottom: 6px;">
+            <div class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              <span>Settings</span>
+            </div>
+          </div>
+
+          <div class="game-detection-card">
+            <div class="game-detection-left">
+              <div class="game-avatar">🐔</div>
+              <div class="game-info-text">
+                <span class="game-title">Stardew Valley</span>
+                <span class="game-sub" id="detected-game-version">v1.6.14 (64-bit)</span>
+              </div>
+            </div>
+            <span class="detected-pill">Detected</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Workspace -->
+      <main class="main-workspace" id="main-workspace">
+
+        <!-- ================================================================
+             VIEW 1: MODS LIBRARY (Split View) - The Star of the Application
+             ================================================================ -->
+        <section class="view-container active" id="view-mods">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Mods</h1>
+              <p>Manage your mod collection</p>
+            </div>
+          </div>
+
+          <!-- Filter Chips Bar -->
+          <div class="filter-chips-bar">
+            <div class="chips-group">
+              <div class="filter-chip active" data-filter="all" onclick="applyModFilter('all', this)">
+                <span>All</span>
+                <span class="chip-count" id="chip-count-all">287</span>
+              </div>
+              <div class="filter-chip" data-filter="enabled" onclick="applyModFilter('enabled', this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--status-success);"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Enabled</span>
+                <span class="chip-count" id="chip-count-enabled">264</span>
+              </div>
+              <div class="filter-chip" data-filter="disabled" onclick="applyModFilter('disabled', this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color:var(--text-muted);"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+                <span>Disabled</span>
+                <span class="chip-count" id="chip-count-disabled">23</span>
+              </div>
+              <div class="filter-chip" data-filter="frameworks" onclick="applyModFilter('frameworks', this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-amber);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span>Frameworks</span>
+                <span class="chip-count" id="chip-count-frameworks">41</span>
+              </div>
+              <div class="filter-chip" data-filter="content_packs" onclick="applyModFilter('content_packs', this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#60a5fa;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                <span>Content Packs</span>
+                <span class="chip-count" id="chip-count-content-packs">112</span>
+              </div>
+              <div class="filter-chip" data-filter="overrides" onclick="applyModFilter('overrides', this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#f87171;"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                <span>Overrides</span>
+                <span class="chip-count" id="chip-count-overrides">24</span>
+              </div>
+            </div>
+
+            <!-- View switcher -->
+            <div class="view-actions-group">
+              <button class="view-mode-btn active" title="List View" onclick="setViewMode('list')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+              </button>
+              <button class="view-mode-btn" title="Grid View" onclick="setViewMode('grid')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              </button>
+              <button class="view-mode-btn" title="More Options" onclick="openModLibraryMenu(event)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Secondary Sub-Toolbar -->
+          <div class="sub-toolbar">
+            <div class="sub-toolbar-left">
+              <button class="btn-compact" onclick="toggleFilterPopover(event)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                <span>Filter</span>
+              </button>
+              <select class="sort-select-box" id="mod-sort-select" onchange="handleSortChange(this.value)">
+                <option value="name_asc">Sort: Name (A-Z)</option>
+                <option value="name_desc">Sort: Name (Z-A)</option>
+                <option value="updated">Sort: Recently Updated</option>
+                <option value="status">Sort: Status</option>
+              </select>
+            </div>
+            <span class="items-count-label" id="mods-count-label">287 mods</span>
+          </div>
+
+          <!-- Split View Layout -->
+          <div class="split-view-container">
+            <!-- Left Pane: Dense Mod List -->
+            <div class="split-list-pane" id="split-list-pane">
+              <div class="mod-list-table-header">
+                <div></div>
+                <div>MOD NAME &#x2304;</div>
+                <div>STATUS</div>
+                <div>VERSION</div>
+                <div></div>
+              </div>
+              <div class="mod-list-rows-container" id="mod-list-rows-container">
+                <!-- Dynamically populated by JS -->
+              </div>
+              <div class="split-list-footer">
+                <span id="list-footer-total">287 mods</span>
+                <span class="enabled-count" id="list-footer-enabled">264 enabled</span>
+              </div>
+            </div>
+
+            <!-- Right Pane: Mod Details Inspector -->
+            <div class="split-inspector-pane" id="split-inspector-pane">
+              <!-- Header -->
+              <div class="inspector-header">
+                <div class="inspector-header-left">
+                  <div class="inspector-avatar" id="inspector-avatar">CP</div>
+                  <div class="inspector-title-area">
+                    <div class="inspector-mod-name">
+                      <span id="inspector-mod-name">Content Patcher</span>
+                      <span class="mod-pin-icon" id="inspector-pin">&#x1F4CC;</span>
+                    </div>
+                    <div class="inspector-mod-author" id="inspector-mod-author">By Pathoschild</div>
+                    <div class="inspector-badges-row" id="inspector-badges-row">
+                      <span class="inspector-badge">Framework</span>
+                      <span class="inspector-badge official">&#x2728; Official</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="inspector-header-right">
+                  <label class="switch" title="Toggle Mod Enabled/Disabled">
+                    <input type="checkbox" id="inspector-enable-toggle" checked onchange="handleToggleActiveMod(this.checked)">
+                    <span class="slider"></span>
+                  </label>
+                  <button class="btn-row-menu" title="Mod Actions" onclick="openActiveModMenu(event)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Compact Horizontal Tabs -->
+              <div class="inspector-tabs-nav">
+                <button class="inspector-tab-btn active" data-tab="overview" onclick="switchInspectorTab('overview', this)">Overview</button>
+                <button class="inspector-tab-btn" data-tab="dependencies" onclick="switchInspectorTab('dependencies', this)">Dependencies</button>
+                <button class="inspector-tab-btn" data-tab="assets" onclick="switchInspectorTab('assets', this)" id="tab-btn-assets">Assets (42)</button>
+                <button class="inspector-tab-btn" data-tab="conflicts" onclick="switchInspectorTab('conflicts', this)">Conflicts</button>
+                <button class="inspector-tab-btn" data-tab="files" onclick="switchInspectorTab('files', this)">Files</button>
+                <button class="inspector-tab-btn" data-tab="history" onclick="switchInspectorTab('history', this)">History</button>
+              </div>
+
+              <!-- Tab Content: Overview -->
+              <div class="inspector-tab-content active" id="tab-content-overview">
+                <!-- 4 Metadata Stats -->
+                <div class="inspector-stats-grid">
+                  <div class="stat-box">
+                    <span class="stat-label">Version</span>
+                    <span class="stat-val" id="stat-version">2.3.1</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">Last Updated</span>
+                    <span class="stat-val" id="stat-updated">3 days ago</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">Installation</span>
+                    <span class="stat-val" id="stat-install">Manual</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-label">Size</span>
+                    <span class="stat-val" id="stat-size">1.2 MB</span>
+                  </div>
+                </div>
+
+                <!-- Description -->
+                <div class="inspector-section">
+                  <span class="inspector-section-heading">Description</span>
+                  <p class="inspector-description-text" id="inspector-desc-text">Loads content packs which edit game data, images, and maps without modifying the game files.</p>
+                </div>
+
+                <!-- 3-Diagnostics Sub-Cards -->
+                <div class="diagnostics-cards-grid">
+                  <div class="diag-card">
+                    <span class="diag-title">Dependencies</span>
+                    <span class="diag-subtitle" id="diag-deps-summary">2 required</span>
+                    <div class="diag-item success" id="diag-deps-list">&#x2713; SMAPI<br>&#x2713; Json Assets</div>
+                  </div>
+                  <div class="diag-card">
+                    <span class="diag-title">Conflicts</span>
+                    <span class="diag-subtitle" id="diag-conflicts-summary">0 detected</span>
+                    <div class="diag-item none" id="diag-conflicts-list">No conflicts found</div>
+                  </div>
+                  <div class="diag-card">
+                    <span class="diag-title">Compatibility</span>
+                    <span class="diag-subtitle" id="diag-compat-ver">v1.6.14</span>
+                    <div class="diag-item success" id="diag-compat-status">&#x2713; Fully compatible</div>
+                  </div>
+                </div>
+
+                <!-- Mechanism & Priority -->
+                <div class="inspector-mechanism-row">
+                  <div class="mech-block">
+                    <span class="mech-label">Mechanism</span>
+                    <span class="mech-val" id="inspector-mech-val">Content Patcher Framework</span>
+                  </div>
+                  <div class="mech-block" style="text-align: right;">
+                    <span class="mech-label">Load Priority</span>
+                    <span class="mech-val amber" id="inspector-priority-val">Medium (50)</span>
+                  </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="inspector-section">
+                  <span class="inspector-section-heading">Categories</span>
+                  <div class="categories-chips-row" id="inspector-categories-chips">
+                    <span class="category-pill">Framework</span>
+                    <span class="category-pill">Content Injection</span>
+                    <span class="category-pill">Data Editing</span>
+                    <span class="category-pill">Utility</span>
+                  </div>
+                </div>
+
+                <!-- Actions Footer -->
+                <div class="inspector-actions-footer">
+                  <button class="btn-action-dark" onclick="openModFolder()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Open Folder</span>
+                  </button>
+                  <button class="btn-action-dark" onclick="viewModOnNexus()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span>View on Nexus</span>
+                  </button>
+                  <button class="btn-action-danger" onclick="uninstallActiveMod()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    <span>Uninstall &#x2304;</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tab Content: Dependencies -->
+              <div class="inspector-tab-content" id="tab-content-dependencies">
+                <div class="inspector-section">
+                  <span class="inspector-section-heading">Required Frameworks & Dependencies</span>
+                  <div id="inspector-dependencies-list" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+                </div>
+              </div>
+
+              <!-- Tab Content: Assets -->
+              <div class="inspector-tab-content" id="tab-content-assets">
+                <div class="inspector-section">
+                  <span class="inspector-section-heading">Modified Game Assets</span>
+                  <div id="inspector-assets-list" style="display:flex; flex-direction:column; gap:6px; margin-top:8px;"></div>
+                </div>
+              </div>
+
+              <!-- Tab Content: Conflicts -->
+              <div class="inspector-tab-content" id="tab-content-conflicts">
+                <div class="inspector-section">
+                  <span class="inspector-section-heading">Conflict Diagnostics</span>
+                  <div id="inspector-conflicts-list" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+                </div>
+              </div>
+
+              <!-- Tab Content: Files -->
+              <div class="inspector-tab-content" id="tab-content-files">
+                <div class="inspector-section">
+                  <span class="inspector-section-heading">Mod Package Files</span>
+                  <div id="inspector-files-list" style="display:flex; flex-direction:column; gap:6px; margin-top:8px;"></div>
+                </div>
+              </div>
+
+              <!-- Tab Content: History -->
+              <div class="inspector-tab-content" id="tab-content-history">
+                <div class="inspector-section">
+                  <span class="inspector-section-heading">Audit Log & History</span>
+                  <div id="inspector-history-list" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: DASHBOARD (Command Center - Zero Generic AI Metrics)
+             ================================================================ -->
+        <section class="view-container" id="view-dashboard">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Dashboard</h1>
+              <p>System command center & profile telemetry</p>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div style="display:flex; flex-direction:column; gap:var(--space-3);">
+              <!-- Active Profile & Mod Summary -->
+              <div class="dash-panel">
+                <span class="dash-panel-title">Active Profile Overview</span>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <h3 style="font-size:16px; color:var(--text-primary);" id="dash-profile-name">Main Stardew</h3>
+                    <p style="font-size:12px; color:var(--text-secondary); margin-top:2px;">Primary expansion playthrough with seasonal immersion</p>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:18px; font-weight:700; color:var(--text-primary);"><span id="dash-total-mods">287</span> mods</div>
+                    <div style="font-size:11px; color:var(--status-success);"><span id="dash-enabled-mods">264</span> enabled &bull; <span id="dash-disabled-mods">23</span> disabled</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- System Status Checklist -->
+              <div class="dash-panel">
+                <span class="dash-panel-title">System Status</span>
+                <div class="status-checklist">
+                  <div class="checklist-item">
+                    <span class="checklist-icon pass">&#x2713;</span>
+                    <span>Game detected (Stardew Valley v1.6.14 64-bit)</span>
+                  </div>
+                  <div class="checklist-item">
+                    <span class="checklist-icon pass">&#x2713;</span>
+                    <span>SMAPI detected (v4.1.8 runtime verified)</span>
+                  </div>
+                  <div class="checklist-item">
+                    <span class="checklist-icon pass">&#x2713;</span>
+                    <span>All required core frameworks present (Content Patcher, AT, FS)</span>
+                  </div>
+                  <div class="checklist-item">
+                    <span class="checklist-icon warn">&#x26A0;</span>
+                    <span style="color:var(--status-warning);">3 conflicts require attention</span>
+                  </div>
+                  <div class="checklist-item">
+                    <span class="checklist-icon warn">&#x26A0;</span>
+                    <span style="color:var(--status-warning);">5 mods have available updates</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Activity -->
+              <div class="dash-panel">
+                <span class="dash-panel-title">Recent Activity</span>
+                <div class="activity-table" id="dash-activity-table">
+                  <div class="activity-row">
+                    <span class="activity-action">Installed</span>
+                    <span class="activity-mod">Alternative Textures</span>
+                    <span class="activity-time">1 week ago</span>
+                  </div>
+                  <div class="activity-row">
+                    <span class="activity-action">Updated</span>
+                    <span class="activity-mod">Content Patcher</span>
+                    <span class="activity-time">3 days ago</span>
+                  </div>
+                  <div class="activity-row">
+                    <span class="activity-action">Disabled</span>
+                    <span class="activity-mod">Old Furniture Pack</span>
+                    <span class="activity-time">5 days ago</span>
+                  </div>
+                  <div class="activity-row">
+                    <span class="activity-action" style="color:var(--status-warning);">Detected</span>
+                    <span class="activity-mod">3 conflicts require attention</span>
+                    <span class="activity-time">Just now</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions Column -->
+            <div style="display:flex; flex-direction:column; gap:var(--space-3);">
+              <div class="dash-panel">
+                <span class="dash-panel-title">Quick Actions</span>
+                <div class="quick-actions-grid">
+                  <button class="btn-quick-action" onclick="runScanMods()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span>Scan Mods</span>
+                  </button>
+                  <button class="btn-quick-action" onclick="switchView('conflicts')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+                    <span>Check Conflicts</span>
+                  </button>
+                  <button class="btn-quick-action" onclick="switchView('sandbox')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"></path><path d="M14 9.3V2"></path><path d="M8.5 2h7"></path><path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path></svg>
+                    <span>Test Profile</span>
+                  </button>
+                  <button class="btn-quick-action" onclick="switchView('updates')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                    <span>Check Updates</span>
+                  </button>
+                  <button class="btn-quick-action" onclick="switchView('backups')" style="grid-column: span 2;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span>Create Full CAS Backup</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mod Intelligence Engine Telemetry -->
+              <div class="dash-panel">
+                <span class="dash-panel-title">Engine Telemetry</span>
+                <div style="display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text-secondary);">
+                  <div style="display:flex; justify-content:space-between;"><span>Virtualization Engine:</span> <span style="color:var(--text-primary); font-weight:600;">NTFS Hardlinks (Zero Copy)</span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>Database Storage:</span> <span style="color:var(--text-primary); font-weight:600;">SQLite WAL Mode</span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>Profile Switch Latency:</span> <span style="color:var(--status-success); font-weight:600;">&lt; 500ms</span></div>
+                  <div style="display:flex; justify-content:space-between;"><span>CAS Content Hash:</span> <span style="color:var(--text-primary); font-family:monospace;">SHA-256 Verified</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: CONFLICT CENTER (Diagnostic Tool)
+             ================================================================ -->
+        <section class="view-container" id="view-conflicts">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Conflict Center</h1>
+              <p>Multi-tier diagnostic conflict resolver with asset provenance</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn-action-dark" onclick="runConflictScan()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                <span>Re-Analyze All Conflicts</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="conflicts-layout">
+            <!-- Left: Conflicts Table -->
+            <div class="dash-panel" style="padding:0; overflow:hidden;">
+              <table class="conflicts-table">
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>Type</th>
+                    <th>Mods Involved</th>
+                  </tr>
+                </thead>
+                <tbody id="conflicts-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Right: Conflict Details & Provenance Inspector -->
+            <div class="dash-panel" id="conflict-inspector-pane">
+              <span class="dash-panel-title">Asset Conflict Inspector</span>
+              <div id="conflict-details-container" style="display:flex; flex-direction:column; gap:12px;">
+                <p style="color:var(--text-muted); font-size:12px;">Select a conflict from the list to inspect provenance and resolution options.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: PROFILES (Virtual Loadouts)
+             ================================================================ -->
+        <section class="view-container" id="view-profiles">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Loadout Profiles</h1>
+              <p>Instant virtual deployment profiles with zero duplicate disk usage</p>
+            </div>
+            <button class="btn-action-dark" onclick="openNewProfileModal()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Create New Profile</span>
+            </button>
+          </div>
+
+          <div id="profiles-grid-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 5: DOWNLOADS & UPDATES
+             ================================================================ -->
+        <section class="view-container" id="view-downloads">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Downloads</h1>
+              <p>Imported mod packages and dropzone</p>
+            </div>
+            <button class="btn-action-dark" onclick="openFilePickerForMod()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Install from File (.zip)</span>
+            </button>
+          </div>
+          <div class="dash-panel" style="text-align:center; padding:40px 20px;">
+            <div style="font-size:32px; margin-bottom:8px; opacity:0.8;">📦</div>
+            <h3 style="font-size:15px; color:var(--text-primary); margin-bottom:4px;">Drag and drop mod files here</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">Supports .zip, .rar, .7z archives or uncompressed folders</p>
+            <button class="btn-action-dark" style="margin:0 auto;" onclick="openFilePickerForMod()">Browse Files</button>
+          </div>
+        </section>
+
+        <section class="view-container" id="view-updates">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Mod Updates</h1>
+              <p>Available updates for installed mods</p>
+            </div>
+            <button class="btn-action-dark" onclick="checkAllUpdates()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              <span>Check for Updates</span>
+            </button>
+          </div>
+          <div class="dash-panel" id="updates-list-panel">
+            <div style="display:flex; flex-direction:column; gap:8px;" id="updates-list-container">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 6: ASSETS & PROVENANCE
+             ================================================================ -->
+        <section class="view-container" id="view-assets">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Asset Provenance Explorer</h1>
+              <p>Trace which mods modify game textures, maps, and data layers</p>
+            </div>
+          </div>
+          <div class="dash-panel" style="gap:16px;">
+            <div style="display:flex; gap:10px;">
+              <input type="text" id="asset-search-input" value="Characters/Abigail" style="flex:1; background:var(--bg-surface); border:1px solid var(--border-default); color:var(--text-primary); padding:8px 12px; border-radius:var(--radius-sm); font-size:12px;">
+              <button class="btn-action-dark" onclick="searchAssetProvenance()">Inspect Provenance</button>
+            </div>
+            <div id="asset-provenance-result">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 7: TESTS & SANDBOX
+             ================================================================ -->
+        <section class="view-container" id="view-sandbox">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Tests & Sandbox</h1>
+              <p>Isolated runtime simulation and compatibility validation</p>
+            </div>
+            <button class="btn-action-dark" onclick="runSandboxTestActive()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span>Run Sandbox Test Suite</span>
+            </button>
+          </div>
+          <div class="dash-panel" id="sandbox-results-panel">
+            <span class="dash-panel-title">Deterministic Test Results</span>
+            <div id="sandbox-steps-container" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 8: SAVES & BACKUPS
+             ================================================================ -->
+        <section class="view-container" id="view-saves">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Save Game Management</h1>
+              <p>Inspect character records, farm state, and active mod lists in saves</p>
+            </div>
+          </div>
+          <div class="dash-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--bg-surface); border-radius:var(--radius-md);">
+              <div>
+                <h4 style="font-size:14px; color:var(--text-primary);">Farm_Year3_Spring</h4>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Farmer: Robin &bull; Day 14, Spring, Year 3 &bull; Money: 482,910g</p>
+              </div>
+              <span class="status-pill enabled"><span class="status-dot"></span> Compatible</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="view-container" id="view-backups">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Backup & Restore</h1>
+              <p>CAS Content-Addressed Storage snapshots and atomic rollback</p>
+            </div>
+            <button class="btn-action-dark" onclick="createBackupSnapshot()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path></svg>
+              <span>Create Snapshot</span>
+            </button>
+          </div>
+          <div class="dash-panel">
+            <span class="dash-panel-title">Snapshot History</span>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="activity-row">
+                <span class="activity-action" style="color:var(--status-success);">SNAPSHOT</span>
+                <span class="activity-mod">Pre-Expansion Overhaul (Main Stardew)</span>
+                <span class="activity-time">Yesterday, 18:24</span>
+              </div>
+              <div class="activity-row">
+                <span class="activity-action" style="color:var(--status-success);">SNAPSHOT</span>
+                <span class="activity-mod">Vanilla Baseline 1.6.14</span>
+                <span class="activity-time">3 days ago</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 9: AI ASSISTANT (Evidence-Grounded Query Interface)
+             ================================================================ -->
+        <section class="view-container" id="view-assistant">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>AI Assistant</h1>
+              <p>Evidence-grounded modding diagnostic and natural query agent</p>
+            </div>
+          </div>
+          <div class="dash-panel" style="flex:1; display:flex; flex-direction:column;">
+            <div id="chat-feed-container" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:8px 0;">
+              <div style="background:var(--bg-surface); border:1px solid var(--border-default); border-radius:var(--radius-md); padding:12px; font-size:12.5px; line-height:1.5;">
+                <strong style="color:var(--accent-amber);">Assistant:</strong> I am your Stardew Mod Intelligence assistant. You can ask me questions about your mod collection, conflict resolutions, asset overrides, or SMAPI errors.
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <input type="text" id="assistant-input" placeholder="Ask e.g. Which mods conflict with Abigail? or Check broken mods..." style="flex:1; background:var(--bg-surface); border:1px solid var(--border-default); color:var(--text-primary); padding:10px 14px; border-radius:var(--radius-sm); font-size:12px;" onkeydown="if(event.key==='Enter') sendAssistantQuery()">
+              <button class="btn-action-dark" onclick="sendAssistantQuery()">Send Query</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 10: SETTINGS
+             ================================================================ -->
+        <section class="view-container" id="view-settings">
+          <div class="view-header">
+            <div class="view-header-titles">
+              <h1>Settings</h1>
+              <p>Application preferences, paths, and virtualization engine</p>
+            </div>
+          </div>
+          <div class="dash-panel" style="max-width:680px; gap:16px;">
+            <div class="inspector-section">
+              <span class="inspector-section-heading">Stardew Valley Game Path</span>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="setting-game-path" value="D:\Games\Steam\steamapps\common\Stardew Valley" style="flex:1; background:var(--bg-surface); border:1px solid var(--border-default); color:var(--text-primary); padding:6px 10px; border-radius:var(--radius-sm); font-size:12px;" readonly>
+                <button class="btn-action-dark" onclick="browseGamePath()">Browse</button>
+              </div>
+            </div>
+            <div class="inspector-section">
+              <span class="inspector-section-heading">Mods Root Directory</span>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="setting-mods-path" value="D:\Games\Steam\steamapps\common\Stardew Valley\Mods" style="flex:1; background:var(--bg-surface); border:1px solid var(--border-default); color:var(--text-primary); padding:6px 10px; border-radius:var(--radius-sm); font-size:12px;" readonly>
+                <button class="btn-action-dark" onclick="browseModsPath()">Browse</button>
+              </div>
+            </div>
+            <div class="inspector-section">
+              <span class="inspector-section-heading">Appearance & Theme</span>
+              <div style="display:flex; gap:12px; align-items:center;">
+                <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="radio" name="theme-choice" value="dark" checked onchange="setTheme('dark')"> Dark Mode (Slate / Charcoal)
+                </label>
+                <label style="font-size:12px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="radio" name="theme-choice" value="light" onchange="setTheme('light')"> Light Mode
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Window Status Bar (Bottom Strip) -->
+    <footer class="window-statusbar">
+      <div class="statusbar-left">
+        <span id="statusbar-total-mods">287 mods installed</span>
+        <span>&bull;</span>
+        <span id="statusbar-active-profile-text">Active Profile: Main Stardew</span>
+      </div>
+
+      <div class="statusbar-right">
+        <div class="sync-status">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Everything up to date</span>
+        </div>
+        <div class="version-tag">
+          <span style="color:var(--accent-amber);">&#x1F331;</span>
+          <span>Stardew Mod Intelligence v0.2.0</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Native Context Menu -->
+  <div class="context-menu" id="desktop-context-menu">
+    <div class="context-menu-item" onclick="contextAction('enable')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <span>Enable Mod</span>
+    </div>
+    <div class="context-menu-item" onclick="contextAction('disable')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+      <span>Disable Mod</span>
+    </div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item" onclick="contextAction('open_folder')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      <span>Open Mod Folder</span>
+    </div>
+    <div class="context-menu-item" onclick="contextAction('nexus')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+      <span>View on Nexus</span>
+    </div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item" onclick="contextAction('analyze')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>Analyze Assets & Conflicts</span>
+    </div>
+    <div class="context-menu-item" onclick="contextAction('deps')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon></svg>
+      <span>View Dependencies</span>
+    </div>
+    <div class="context-menu-separator"></div>
+    <div class="context-menu-item danger" onclick="contextAction('uninstall')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+      <span>Uninstall Mod</span>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

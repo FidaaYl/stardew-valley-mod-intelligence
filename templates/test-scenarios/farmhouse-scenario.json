@@ -1,0 +1,68 @@
+{
+  "scenarioId": "SCN-FARMHOUSE-001",
+  "name": "Farmhouse Interior & Doorway Navigation Verification",
+  "targetCategory": "farmhouse",
+  "saveFixture": "TestFarm_Spring_Day1",
+  "preconditions": {
+    "season": "Spring",
+    "dayOfMonth": 1,
+    "farmerInventory": [
+      "Wood",
+      "Parsnip Seeds"
+    ],
+    "activeQuests": []
+  },
+  "testSteps": [
+    {
+      "stepNumber": 1,
+      "action": "WARP_TO_LOCATION",
+      "parameters": {
+        "location": "FarmHouse",
+        "tileX": 9,
+        "tileY": 11
+      }
+    },
+    {
+      "stepNumber": 2,
+      "action": "INTERACT_TILE",
+      "parameters": {
+        "tileX": 9,
+        "tileY": 12,
+        "expectedAction": "DoorTransition"
+      }
+    },
+    {
+      "stepNumber": 3,
+      "action": "CAPTURE_SCREENSHOT",
+      "parameters": {
+        "cameraX": 9,
+        "cameraY": 11,
+        "zoomLevel": 1.0,
+        "outputName": "farmhouse_main_room.png"
+      }
+    }
+  ],
+  "expectedAssertions": [
+    {
+      "assertionId": "AST-FH-001",
+      "checkType": "TILE_PASSABLE",
+      "target": "FarmHouse:9,11",
+      "expectedValue": true
+    },
+    {
+      "assertionId": "AST-FH-002",
+      "checkType": "NO_LOG_ERRORS",
+      "target": "smapi_console",
+      "expectedValue": 0
+    },
+    {
+      "assertionId": "AST-FH-003",
+      "checkType": "CV_DIFF_THRESHOLD",
+      "target": "farmhouse_main_room.png",
+      "expectedValue": {
+        "maxMissingTextureCount": 0,
+        "ssimThreshold": 0.85
+      }
+    }
+  ]
+}

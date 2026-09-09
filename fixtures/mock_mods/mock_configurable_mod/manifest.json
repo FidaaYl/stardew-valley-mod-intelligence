@@ -1,0 +1,9 @@
+{
+  "Name": "Cozy Farmhouse Interior",
+  "Author": "Decorator",
+  "Version": "1.2.0",
+  "UniqueID": "Decorator.CozyFarmhouse",
+  "ContentPackFor": {
+    "UniqueID": "Pathoschild.ContentPatcher"
+  }
+}

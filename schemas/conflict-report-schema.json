@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ConflictReport",
+  "description": "Detailed conflict analysis report across mod collections",
+  "type": "object",
+  "required": [
+    "reportId",
+    "generatedAt",
+    "severity",
+    "conflictType",
+    "primaryMod",
+    "conflictingMod",
+    "affectedTarget",
+    "resolutionOptions"
+  ],
+  "properties": {
+    "reportId": {
+      "type": "string",
+      "pattern": "^CFL-[0-9]{4}-[0-9]{4,}$"
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "BLOCKING",
+        "FUNCTIONAL_IMPACT",
+        "VISUAL_GLITCH",
+        "COSMETIC_OVERRIDE",
+        "BENIGN_DUPLICATION"
+      ]
+    },
+    "conflictType": {
+      "type": "string",
+      "enum": [
+        "HARD_DEPENDENCY_INCOMPATIBILITY",
+        "DUPLICATE_UNIQUE_ID",
+        "CONTENT_PATCHER_KEY_COLLISION",
+        "MAP_TILE_WARP_COLLISION",
+        "NPC_SCHEDULE_LOCATION_COLLISION",
+        "UI_SCREEN_LAYOUT_OVERLAP",
+        "CONFIG_BOOLEAN_CONTRADICTION",
+        "XNB_DIRTY_OVERWRITE"
+      ]
+    },
+    "primaryMod": {
+      "type": "string"
+    },
+    "conflictingMod": {
+      "type": "string"
+    },
+    "affectedTarget": {
+      "type": "string"
+    },
+    "evidenceIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resolutionOptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "optionId",
+          "description",
+          "actionType"
+        ],
+        "properties": {
+          "optionId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "actionType": {
+            "type": "string",
+            "enum": [
+              "ADJUST_CONFIG",
+              "REORDER_LOAD_PRIORITY",
+              "DISABLE_COMPONENT",
+              "UNINSTALL_ONE",
+              "APPLY_COMPATIBILITY_PATCH"
+            ]
+          },
+          "automatedPatchAvailable": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

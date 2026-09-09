@@ -1,0 +1,31 @@
+{
+  "evidenceId": "EVD-2026-0001",
+  "timestamp": "2026-09-03T02:20:00Z",
+  "source": "conflict_detector",
+  "observation": "Overlapping sprite edit coordinates on LooseSprites/Cursors toolbar region",
+  "testLevel": "Level 4 - Conflict",
+  "status": "KNOWN",
+  "confidence": 0.98,
+  "affectedMods": [
+    "OverhaulMod.MinimalistUI",
+    "RetroMod.VintageCursors"
+  ],
+  "affectedAsset": "LooseSprites/Cursors",
+  "evidenceData": {
+    "overlapArea": {
+      "x": 0,
+      "y": 0,
+      "width": 128,
+      "height": 64
+    },
+    "loadPriority": "Equal priority (100 vs 100)"
+  },
+  "reproductionSteps": [
+    "Load both UI mods simultaneously in sandbox",
+    "Open inventory menu",
+    "Observe second mod visually clobbering the first mod's custom energy bar"
+  ],
+  "artifacts": {
+    "astSnippet": "content.json (MinimalistUI) EditImage [0, 0, 128, 64] vs content.json (VintageCursors) EditImage [0, 0, 128, 64]"
+  }
+}

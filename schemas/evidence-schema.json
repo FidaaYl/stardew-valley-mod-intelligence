@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "StardewModEvidence",
+  "description": "Schema for structured, verifiable diagnostic evidence collected during mod analysis and testing",
+  "type": "object",
+  "required": [
+    "evidenceId",
+    "timestamp",
+    "source",
+    "observation",
+    "testLevel",
+    "status",
+    "confidence",
+    "affectedMods"
+  ],
+  "properties": {
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^EVD-[0-9]{4}-[0-9]{4,}$",
+      "description": "Unique identifier for the evidence entry (e.g. EVD-2026-0001)"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when evidence was collected"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "manifest_parser",
+        "content_patcher_parser",
+        "dll_inspector",
+        "dependency_resolver",
+        "asset_provenance_engine",
+        "conflict_detector",
+        "config_validator",
+        "smapi_runtime_log",
+        "gameplay_test_runner",
+        "visual_qa_cv",
+        "isolation_bisection",
+        "security_scanner"
+      ],
+      "description": "Subsystem or tool that produced this evidence"
+    },
+    "observation": {
+      "type": "string",
+      "description": "Factual observation of what was detected"
+    },
+    "testLevel": {
+      "type": "string",
+      "enum": [
+        "Level 1 - Static",
+        "Level 2 - Dependency",
+        "Level 3 - Asset",
+        "Level 4 - Conflict",
+        "Level 5 - Configuration",
+        "Level 6 - Runtime",
+        "Level 7 - Gameplay",
+        "Level 8 - Visual",
+        "Level 9 - Isolation"
+      ],
+      "description": "Testing pyramid tier"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "KNOWN",
+        "INFERRED",
+        "UNKNOWN"
+      ],
+      "description": "Strict epistemological classification"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Quantitative confidence score (0.0 to 1.0)"
+    },
+    "affectedMods": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "List of mod unique IDs involved"
+    },
+    "affectedAsset": {
+      "type": "string",
+      "description": "Target game asset or virtual asset path (e.g., Data/Crops, Maps/FarmHouse)"
+    },
+    "evidenceData": {
+      "type": "object",
+      "description": "Structured payload specific to the evidence type (AST node, diff coordinates, log lines, etc.)"
+    },
+    "reproductionSteps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Deterministic steps to reproduce the observed finding"
+    },
+    "artifacts": {
+      "type": "object",
+      "properties": {
+        "screenshotPath": {
+          "type": "string"
+        },
+        "logSnippet": {
+          "type": "string"
+        },
+        "astSnippet": {
+          "type": "string"
+        },
+        "diffImagePath": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "Name": "Cozy Hair",
+  "Author": "Stylist",
+  "Version": "1.2.0",
+  "UniqueID": "Stylist.CozyHair",
+  "ContentPackFor": {
+    "UniqueID": "PeacefulEnd.FashionSense"
+  }
+}

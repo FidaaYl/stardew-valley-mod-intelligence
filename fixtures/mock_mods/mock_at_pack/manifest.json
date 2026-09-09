@@ -1,0 +1,9 @@
+{
+  "Name": "Retro Beds",
+  "Author": "Artist",
+  "Version": "1.0.0",
+  "UniqueID": "Artist.RetroBeds",
+  "ContentPackFor": {
+    "UniqueID": "PeacefulEnd.AlternativeTextures"
+  }
+}

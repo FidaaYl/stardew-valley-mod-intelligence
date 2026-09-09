@@ -1,0 +1,8 @@
+{
+  "Name": "Automation Core",
+  "Author": "Coder",
+  "Version": "2.0.0",
+  "UniqueID": "Coder.AutomationCore",
+  "EntryDll": "AutomationCore.dll",
+  "MinimumApiVersion": "4.0.0"
+}

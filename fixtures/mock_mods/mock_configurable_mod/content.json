@@ -1,0 +1,24 @@
+{
+  "Format": "1.29.0",
+  "ConfigSchema": {
+    "ReplaceVanilla": {
+      "AllowValues": "true, false",
+      "Default": "true",
+      "Description": "Whether to replace vanilla farmhouse interior."
+    },
+    "UseAlternativeTextures": {
+      "AllowValues": "true, false",
+      "Default": "false",
+      "Description": "Enable Alternative Textures dynamic variations."
+    },
+    "WoodColor": {
+      "AllowValues": "Dark, Light, White",
+      "Default": "Dark",
+      "Description": "Visual wood finish for counters and flooring."
+    },
+    "SecretInternalFlag": {
+      "Default": "123"
+    }
+  },
+  "Changes": []
+}

@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NormalizedModManifest",
+  "description": "Normalized metadata format across SMAPI, Content Patcher, Alternative Textures, Fashion Sense, and legacy mods",
+  "type": "object",
+  "required": [
+    "uniqueId",
+    "name",
+    "author",
+    "version",
+    "installationType",
+    "categories"
+  ],
+  "properties": {
+    "uniqueId": {
+      "type": "string",
+      "description": "Unique identifier (e.g. Pathoschild.ContentPatcher, FlashShifter.SVE)"
+    },
+    "name": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "installationType": {
+      "type": "string",
+      "enum": [
+        "SMAPI_STANDARD",
+        "CONTENT_PATCHER_PACK",
+        "ALTERNATIVE_TEXTURES_PACK",
+        "FASHION_SENSE_PACK",
+        "FRAMEWORK_CUSTOM",
+        "MANUAL_XNB",
+        "GAME_ROOT_REPLACEMENT",
+        "UNKNOWN"
+      ]
+    },
+    "frameworksRequired": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "minimumApiVersion": {
+      "type": "string"
+    },
+    "minimumGameVersion": {
+      "type": "string"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "uniqueId",
+          "isRequired"
+        ],
+        "properties": {
+          "uniqueId": {
+            "type": "string"
+          },
+          "minimumVersion": {
+            "type": "string"
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "isRecommended": {
+            "type": "boolean"
+          },
+          "isIncompatible": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contentPacks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hasConfig": {
+      "type": "boolean"
+    },
+    "configSchema": {
+      "type": "object"
+    },
+    "fileManifest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "relativePath",
+          "sha256",
+          "sizeBytes"
+        ],
+        "properties": {
+          "relativePath": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}
